@@ -3,125 +3,158 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GitHub Badge & Tool Icon Studio</title>
+  <title>GitHub Badge &amp; Tool Icon Studio</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-
-<header>
-  <div>
-    <strong>⚡ GitHub Badge & Tool Icon Studio</strong>
-    <span class="badge-pill">v0.4 Modular — Markdown & HTML</span>
-  </div>
-  <div class="row">
-    <span id="metricsBar" class="notice">الشارات المولّدة: 0 | نسخ الكود: 0 | التقييم: 👍 0 / 👎 0</span>
-    <button id="resetMetricsBtn" title="تصفير العداد">تصفير</button>
-  </div>
-</header>
-
-<div class="container">
-  <div>
-    <div class="card">
-      <h3>1. مكتبة الأدوات والشارات</h3>
-      <input type="search" id="searchInput" placeholder="ابحث عن أداة (مثال: Python, Docker, PostgreSQL)..." />
-
-      <div class="filters" id="categoryFilters">
-        <button class="filter-btn active" data-cat="All">الكل</button>
-        <button class="filter-btn" data-cat="Languages">Languages</button>
-        <button class="filter-btn" data-cat="Frontend">Frontend</button>
-        <button class="filter-btn" data-cat="Backend">Backend</button>
-        <button class="filter-btn" data-cat="Databases">Databases</button>
-        <button class="filter-btn" data-cat="Cloud">Cloud</button>
+  <div class="page-wrapper">
+    <header class="top-header">
+      <div class="title-row">
+        <h1 class="main-title"><span class="ltr-inline">GitHub Badge &amp; Tool Icon Studio</span> ⚡</h1>
+        <span class="mvp-badge ltr-inline">MVP v0.2 — Markdown &amp; HTML</span>
       </div>
 
-      <div class="icons-grid" id="iconsGrid"></div>
-    </div>
-
-    <div class="card">
-      <h3>2. استيراد اللغات من GitHub</h3>
-      <div class="row">
-        <input type="text" id="ghUsername" placeholder="اسم المستخدم على GitHub" value="Hiydar" style="flex:1" />
-        <button class="primary" id="importGhBtn">استيراد</button>
+      <div class="metrics-bar">
+        <div class="metrics-text">
+          <span>الشارات المولّدة: <strong id="generated-count" class="ltr-inline">0</strong></span>
+          <span>|</span>
+          <span>نسخ الكود: <strong id="copied-count" class="ltr-inline">0</strong></span>
+          <span>|</span>
+          <span>التقييم: <strong id="votes-summary" class="ltr-inline">👍 0 / 👎 0</strong></span>
+        </div>
+        <button type="button" id="reset-stats-btn" class="btn-reset">تصفير</button>
       </div>
-      <div id="ghStatus" class="notice"></div>
-      <div id="ghLanguages" class="filters"></div>
-      <div class="notice">حد الخدمة: حتى 10 مستودعات حديثة، كاش محلي 24 ساعة.</div>
-    </div>
-  </div>
+    </header>
 
-  <div>
-    <div class="card">
-      <h3>3. تخصيص وتوليد الشارة</h3>
-      <div class="form-grid">
-        <div>
-          <label>نص الشارة (Label)</label>
-          <input type="text" id="badgeLabel" value="Python" maxlength="40" />
+    <!-- 1. مكتبة الأدوات والشارات -->
+    <section class="card-section" aria-labelledby="sec-library">
+      <h2 id="sec-library" class="section-heading">1. مكتبة الأدوات والشارات</h2>
+
+      <input
+        type="search"
+        id="icon-search"
+        class="field-input"
+        placeholder="ابحث عن أداة (مثال: Python, Docker, PostgreSQL)..."
+        autocomplete="off"
+      />
+
+      <div id="category-filters" class="category-row" role="group" aria-label="الفئات">
+        <button type="button" class="cat-btn active" data-category="All">الكل</button>
+        <button type="button" class="cat-btn ltr-inline" data-category="Languages">Languages</button>
+        <button type="button" class="cat-btn ltr-inline" data-category="Frontend">Frontend</button>
+        <button type="button" class="cat-btn ltr-inline" data-category="Backend">Backend</button>
+        <button type="button" class="cat-btn ltr-inline" data-category="Databases">Databases</button>
+        <button type="button" class="cat-btn ltr-inline" data-category="Cloud">Cloud</button>
+      </div>
+
+      <div id="icons-grid" class="tools-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- 2. استيراد اللغات من GitHub -->
+    <section class="card-section" aria-labelledby="sec-github">
+      <h2 id="sec-github" class="section-heading">2. استيراد اللغات من GitHub</h2>
+
+      <div class="import-row">
+        <button type="button" id="import-github-btn" class="btn-green">استيراد</button>
+        <input
+          type="text"
+          id="github-username"
+          class="field-input ltr-input"
+          value="Hiydar"
+          placeholder="اسم مستخدم GitHub"
+          autocomplete="off"
+        />
+      </div>
+
+      <p id="github-status" class="helper-note">
+        حد الفحص: حتى 10 مستودعات حديثة، مخزّن كل 24 ساعة لحد GitHub المجاني.
+      </p>
+    </section>
+
+    <!-- 3. تخصيص وتوليد الشارة -->
+    <section class="card-section" aria-labelledby="sec-customize">
+      <h2 id="sec-customize" class="section-heading">3. تخصيص وتوليد الشارة</h2>
+
+      <div class="two-col-grid">
+        <div class="form-group">
+          <label for="badge-slug" class="field-label">معرّف الأيقونة (Simple Icons Slug)</label>
+          <input type="text" id="badge-slug" class="field-input ltr-input" value="amazonaws" />
         </div>
-        <div>
-          <label>معرف الأيقونة (Simple Icons Slug)</label>
-          <input type="text" id="badgeSlug" value="python" />
+
+        <div class="form-group">
+          <label for="badge-label" class="field-label">نص الشارة (Label)</label>
+          <input type="text" id="badge-label" class="field-input ltr-input" value="AWS" />
         </div>
-        <div>
-          <label>لون الخلفية (Hex)</label>
-          <input type="text" id="badgeHex" value="3776AB" />
-        </div>
-        <div>
-          <label>لون الأيقونة (Logo Color)</label>
-          <input type="text" id="logoColor" value="white" placeholder="white, black, FFFFFF..." />
-        </div>
-        <div style="grid-column: 1 / -1;">
-          <label>نمط الشارة (Style)</label>
-          <select id="badgeStyle">
-            <option value="flat">flat</option>
+
+        <div class="form-group">
+          <label for="badge-style" class="field-label">نمط الشارة (Style)</label>
+          <select id="badge-style" class="field-input ltr-input">
+            <option value="flat" selected>flat</option>
             <option value="for-the-badge">for-the-badge</option>
             <option value="flat-square">flat-square</option>
             <option value="plastic">plastic</option>
           </select>
         </div>
-      </div>
 
-      <div id="validationError" class="error"></div>
-      <div id="toastMsg" class="toast"></div>
-      <div class="preview-box" id="badgePreview"></div>
-
-      <label style="margin-top:12px;">كود HTML (مناسب للدمج داخل &lt;p align="center"&gt;)</label>
-      <pre id="htmlOutput"></pre>
-
-      <label>كود Markdown القياسي</label>
-      <pre id="markdownOutput"></pre>
-
-      <div class="row">
-        <button class="primary" id="copyHtmlBtn">نسخ HTML (&lt;img&gt;)</button>
-        <button id="copyMdBtn">نسخ Markdown</button>
-        <button id="downloadSvgBtn">تحميل كملف SVG</button>
-        <button id="voteUpBtn">👍 تعمل</button>
-        <button id="voteDownBtn">👎 لم تعمل</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>4. إنشاء أيقونة/شارة SVG مخصصة</h3>
-      <p class="notice">بما أن GitHub Camo يقيّد روابط Base64 الطويلة، يمكنك هنا إنشاء شارة SVG نظيفة وتحميلها مباشرة لإضافتها إلى مستودعك.</p>
-      <div class="form-grid">
-        <div>
-          <label>نص الأيقونة المخصصة</label>
-          <input type="text" id="customSvgText" value="CUSTOM TOOL" maxlength="20" />
-        </div>
-        <div>
-          <label>لون الشارة</label>
-          <input type="color" id="customSvgColor" value="#1f6feb" style="height:38px; padding:2px;" />
+        <div class="form-group">
+          <label for="badge-color" class="field-label">لون الخلفية (Hex)</label>
+          <input type="text" id="badge-color" class="field-input ltr-input" value="232F3E" />
         </div>
       </div>
-      <div class="preview-box" id="customSvgPreview" style="margin-top:12px;"></div>
-      <div class="row" style="margin-top:10px;">
-        <button class="primary" id="exportCustomSvgBtn">تحميل الأيقونة المخصصة (.svg)</button>
+
+      <div id="badge-preview-box" class="preview-box"></div>
+
+      <div class="form-group">
+        <label for="html-snippet" class="field-label">
+          كود HTML (مناسب للدمج داخل <span class="ltr-inline">&lt;p align="center"&gt;</span>)
+        </label>
+        <input type="text" id="html-snippet" class="field-input code-field ltr-input" readonly />
       </div>
-    </div>
+
+      <div class="form-group">
+        <label for="markdown-snippet" class="field-label">كود Markdown القياسي</label>
+        <input type="text" id="markdown-snippet" class="field-input code-field ltr-input" readonly />
+      </div>
+
+      <div class="action-buttons-row">
+        <button type="button" id="copy-html-btn" class="btn-green">نسخ (&lt;img&gt;) HTML</button>
+        <button type="button" id="copy-md-btn" class="btn-dark">نسخ Markdown</button>
+        <button type="button" id="download-badge-svg-btn" class="btn-dark">تحميل ملف SVG</button>
+        <button type="button" id="vote-up-btn" class="btn-dark">👍 تعمل</button>
+        <button type="button" id="vote-down-btn" class="btn-dark">👎 لم تعمل</button>
+      </div>
+    </section>
+
+    <!-- 4. إنشاء أيقونة/شارة SVG مخصصة -->
+    <section class="card-section" aria-labelledby="sec-custom-svg">
+      <h2 id="sec-custom-svg" class="section-heading">4. إنشاء أيقونة/شارة SVG مخصصة</h2>
+
+      <p class="helper-note">
+        بما أن GitHub Camo يقيّد روابط Base64 الطويلة، يمكنك هنا إنشاء شارة SVG نظيفة وتحميلها مباشرة لإضافتها إلى مستودعك.
+      </p>
+
+      <div class="two-col-grid">
+        <div class="form-group">
+          <label for="custom-svg-color" class="field-label">لون الشارة</label>
+          <input type="color" id="custom-svg-color" class="color-picker-input" value="#1d6fe8" />
+        </div>
+
+        <div class="form-group">
+          <label for="custom-svg-text" class="field-label">نص الأيقونة المخصصة</label>
+          <input type="text" id="custom-svg-text" class="field-input ltr-input" value="CUSTOM TOOL" />
+        </div>
+      </div>
+
+      <div id="custom-svg-preview" class="preview-box"></div>
+
+      <div class="custom-svg-footer">
+        <button type="button" id="download-custom-svg-btn" class="btn-green">تحميل الأيقونة المخصصة (.svg)</button>
+      </div>
+    </section>
   </div>
-</div>
 
-<script src="js/generator.js"></script>
-<script src="js/github-api.js"></script>
-<script src="js/app.js"></script>
+  <script src="js/generator.js" defer></script>
+  <script src="js/github-api.js" defer></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>
