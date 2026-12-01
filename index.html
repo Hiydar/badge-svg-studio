@@ -151,8 +151,7 @@
   </style>
 </head>
 <body>
-
-<header>
+  <header>
   <div>
     <strong>⚡ GitHub Badge & Tool Icon Studio</strong>
     <span class="badge-pill">MVP v0.2 — Markdown & HTML</span>
@@ -161,7 +160,6 @@
 </header>
 
 <div class="container">
-  <!-- العمود الأيمن: المكتبة + استيراد GitHub -->
   <div>
     <div class="card">
       <h3>1. مكتبة الأدوات والشارات</h3>
@@ -191,7 +189,6 @@
     </div>
   </div>
 
-  <!-- العمود الأيسر: محرر الشارة + تصدير SVG مخصص -->
   <div>
     <div class="card">
       <h3>3. تخصيص وتوليد الشارة</h3>
@@ -220,7 +217,6 @@
       </div>
 
       <div id="validationError" class="error"></div>
-
       <div class="preview-box" id="badgePreview"></div>
 
       <label style="margin-top:12px;">كود HTML (مناسب للدمج داخل &lt;p align="center"&gt;)</label>
@@ -258,9 +254,7 @@
     </div>
   </div>
 </div>
-
-<script>
-  // قاعدة بيانات أولية (5 تصنيفات رئيسية)
+  <script>
   const ICONS = [
     { name: "Python", slug: "python", hex: "3776AB", cat: "Languages" },
     { name: "Go", slug: "go", hex: "00ADD8", cat: "Languages" },
@@ -278,7 +272,6 @@
     { name: "Linux", slug: "linux", hex: "FCC624", cat: "Cloud" }
   ];
 
-  // قياسات محلية بسيطة
   const metrics = {
     generated: Number(localStorage.getItem("m_gen") || 0),
     copied: Number(localStorage.getItem("m_copy") || 0),
@@ -295,7 +288,6 @@
       `الشارات المولّدة: ${metrics.generated} | نسخ الكود: ${metrics.copied} | التقييم: 👍 ${metrics.up} / 👎 ${metrics.down}`;
   }
 
-  // طبقة التحقق الإلزامية
   function validateBadgeInput({ label, hex }) {
     if (!label || !label.trim()) throw new Error("النص فارغ");
     if (label.trim().length > 40) throw new Error("النص طويل جداً (الحد الأقصى 40 حرفاً)");
@@ -364,9 +356,7 @@
     link.click();
     URL.revokeObjectURL(link.href);
   }
-
-  // عرض المكتبة والتصفية
-  let activeCat = "All";
+      let activeCat = "All";
   function renderIconsGrid() {
     const q = document.getElementById("searchInput").value.toLowerCase().trim();
     const grid = document.getElementById("iconsGrid");
@@ -392,7 +382,6 @@
     });
   }
 
-  // استيراد GitHub مع كاش 24 ساعة وحد 10 مستودعات
   document.getElementById("importGhBtn").addEventListener("click", async () => {
     const user = document.getElementById("ghUsername").value.trim();
     const statusEl = document.getElementById("ghStatus");
@@ -437,7 +426,64 @@
     });
   });
 
-  // الأحداث
   document.getElementById("categoryFilters").addEventListener("click", e => {
     if (!e.target.classList.contains("filter-btn")) return;
-    document.querySelectorAll("#categoryFilters .filter-btn").forEach(
+    document.querySelectorAll("#categoryFilters .filter-btn").forEach(b => b.classList.remove("active"));
+    e.target.classList.add("active");
+    activeCat = e.target.dataset.cat;
+    renderIconsGrid();
+  });
+
+  document.getElementById("searchInput").addEventListener("input", renderIconsGrid);
+  ["badgeLabel", "badgeSlug", "badgeHex", "badgeStyle"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderBadge);
+  });
+
+  document.getElementById("copyHtmlBtn").addEventListener("click", async () => {
+    if (!currentHtml) return;
+    await navigator.clipboard.writeText(currentHtml);
+    metrics.copied += 1;
+    updateMetricsUI();
+  });
+
+  document.getElementById("copyMdBtn").addEventListener("click", async () => {
+    if (!currentMarkdown) return;
+    await navigator.clipboard.writeText(currentMarkdown);
+    metrics.copied += 1;
+    updateMetricsUI();
+  });
+
+  document.getElementById("downloadSvgBtn").addEventListener("click", async () => {
+    if (!currentBadgeUrl) return;
+    try {
+      const res = await fetch(currentBadgeUrl);
+      const svgText = await res.text();
+      const name = (document.getElementById("badgeLabel").value.trim() || "badge").toLowerCase().replace(/\s+/g, "-");
+      downloadFile(`${name}-badge.svg`, svgText, "image/svg+xml");
+    } catch {
+      alert("تعذر تنزيل SVG مباشرة بسبب قيود المتصفح؛ يمكنك استخدام كود HTML أو Markdown أعلاه.");
+    }
+  });
+
+  document.getElementById("voteUpBtn").addEventListener("click", () => { metrics.up += 1; updateMetricsUI(); });
+  document.getElementById("voteDownBtn").addEventListener("click", () => { metrics.down += 1; updateMetricsUI(); });
+
+  ["customSvgText", "customSvgColor"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderCustomSvg);
+  });
+
+  document.getElementById("exportCustomSvgBtn").addEventListener("click", () => {
+    const svg = renderCustomSvg();
+    downloadFile("custom-badge.svg", svg, "image/svg+xml");
+  });
+
+  updateMetricsUI();
+  renderIconsGrid();
+  renderBadge();
+  renderCustomSvg();
+</script>
+</body>
+</html>
+
+  
+
