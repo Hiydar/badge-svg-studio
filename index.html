@@ -144,6 +144,7 @@
       text-align: left;
       overflow-x: auto;
       font-size: 12.5px;
+      margin: 6px 0 10px 0;
     }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .notice { font-size: 12px; color: var(--muted); margin-top: 8px; }
@@ -154,7 +155,7 @@
 <header>
   <div>
     <strong>⚡ GitHub Badge & Tool Icon Studio</strong>
-    <span class="badge-pill">MVP v0.1 — $0 Hosting</span>
+    <span class="badge-pill">MVP v0.2 — Markdown & HTML</span>
   </div>
   <div id="metricsBar" class="notice">الشارات المولّدة: 0 | نسخ الكود: 0 | التقييم: 👍 0 / 👎 0</div>
 </header>
@@ -210,8 +211,8 @@
         <div>
           <label>نمط الشارة (Style)</label>
           <select id="badgeStyle">
-            <option value="for-the-badge">for-the-badge</option>
             <option value="flat">flat</option>
+            <option value="for-the-badge">for-the-badge</option>
             <option value="flat-square">flat-square</option>
             <option value="plastic">plastic</option>
           </select>
@@ -222,12 +223,16 @@
 
       <div class="preview-box" id="badgePreview"></div>
 
-      <label style="margin-top:12px;">كود Markdown الجاهز لملف README.md</label>
+      <label style="margin-top:12px;">كود HTML (مناسب للدمج داخل &lt;p align="center"&gt;)</label>
+      <pre id="htmlOutput"></pre>
+
+      <label>كود Markdown القياسي</label>
       <pre id="markdownOutput"></pre>
 
       <div class="row">
-        <button class="primary" id="copyMdBtn">نسخ Markdown</button>
-        <button id="downloadSvgBtn">تحميل كملف SVG جاهز (آمن لـ GitHub)</button>
+        <button class="primary" id="copyHtmlBtn">نسخ HTML (&lt;img&gt;)</button>
+        <button id="copyMdBtn">نسخ Markdown</button>
+        <button id="downloadSvgBtn">تحميل كملف SVG</button>
         <button id="voteUpBtn">👍 تعمل</button>
         <button id="voteDownBtn">👎 لم تعمل</button>
       </div>
@@ -301,6 +306,7 @@
 
   let currentBadgeUrl = "";
   let currentMarkdown = "";
+  let currentHtml = "";
 
   function renderBadge() {
     const errEl = document.getElementById("validationError");
@@ -323,8 +329,10 @@
 
       currentBadgeUrl = url;
       currentMarkdown = `![${cleanLabel}](${url})`;
+      currentHtml = `<img src="${url}" alt="${cleanLabel}" />`;
 
       document.getElementById("badgePreview").innerHTML = `<img src="${url}" alt="${cleanLabel}" />`;
+      document.getElementById("htmlOutput").textContent = currentHtml;
       document.getElementById("markdownOutput").textContent = currentMarkdown;
 
       metrics.generated += 1;
@@ -432,53 +440,4 @@
   // الأحداث
   document.getElementById("categoryFilters").addEventListener("click", e => {
     if (!e.target.classList.contains("filter-btn")) return;
-    document.querySelectorAll("#categoryFilters .filter-btn").forEach(b => b.classList.remove("active"));
-    e.target.classList.add("active");
-    activeCat = e.target.dataset.cat;
-    renderIconsGrid();
-  });
-
-  document.getElementById("searchInput").addEventListener("input", renderIconsGrid);
-  ["badgeLabel", "badgeSlug", "badgeHex", "badgeStyle"].forEach(id => {
-    document.getElementById(id).addEventListener("input", renderBadge);
-  });
-
-  document.getElementById("copyMdBtn").addEventListener("click", async () => {
-    if (!currentMarkdown) return;
-    await navigator.clipboard.writeText(currentMarkdown);
-    metrics.copied += 1;
-    updateMetricsUI();
-  });
-
-  document.getElementById("downloadSvgBtn").addEventListener("click", async () => {
-    if (!currentBadgeUrl) return;
-    try {
-      const res = await fetch(currentBadgeUrl);
-      const svgText = await res.text();
-      const name = (document.getElementById("badgeLabel").value.trim() || "badge").toLowerCase().replace(/\s+/g, "-");
-      downloadFile(`${name}-badge.svg`, svgText, "image/svg+xml");
-    } catch {
-      alert("تعذر تنزيل SVG مباشرة بسبب قيود المتصفح؛ يمكنك استخدام كود Markdown أعلاه.");
-    }
-  });
-
-  document.getElementById("voteUpBtn").addEventListener("click", () => { metrics.up += 1; updateMetricsUI(); });
-  document.getElementById("voteDownBtn").addEventListener("click", () => { metrics.down += 1; updateMetricsUI(); });
-
-  ["customSvgText", "customSvgColor"].forEach(id => {
-    document.getElementById(id).addEventListener("input", renderCustomSvg);
-  });
-
-  document.getElementById("exportCustomSvgBtn").addEventListener("click", () => {
-    const svg = renderCustomSvg();
-    downloadFile("custom-badge.svg", svg, "image/svg+xml");
-  });
-
-  // التشغيل الأولي
-  updateMetricsUI();
-  renderIconsGrid();
-  renderBadge();
-  renderCustomSvg();
-</script>
-</body>
-</html>
+    document.querySelectorAll("#categoryFilters .filter-btn").forEach(
