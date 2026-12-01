@@ -1,62 +1,98 @@
-function validateBadgeInput({ label, hex }) {
-  if (!label || !label.trim()) throw new Error("النص فارغ");
-  if (label.trim().length > 40) throw new Error("النص طويل جداً (الحد الأقصى 40 حرفاً)");
-  const cleanHex = hex.replace(/^#/, "").trim();
-  if (!/^([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(cleanHex)) {
-    throw new Error("لون غير صالح (استخدم Hex مثل 3776AB)");
-  }
-  return cleanHex;
-}
+(function () {
+  const SVG_NS = "http://www.w3.org/2000/svg";
 
-function encodeShieldsText(text) {
-  const escaped = String(text).replace(/-/g, "--").replace(/_/g, "__").replace(/ /g, "_");
-  return encodeURIComponent(escaped);
-}
-
-function buildShieldsBadge({ label, slug, hex, logoColor, style }) {
-  const cleanHex = validateBadgeInput({ label, hex });
-  const cleanLabel = label.trim();
-  const cleanSlug = (slug || "").trim();
-  const cleanLogoColor = (logoColor || "white").trim().replace(/^#/, "");
-  const cleanStyle = style || "flat";
-
-  const params = new URLSearchParams({ style: cleanStyle });
-  if (cleanSlug) {
-    params.set("logo", cleanSlug);
-    params.set("logoColor", cleanLogoColor);
+  function sanitizeHex(hex) {
+    const cleaned = String(hex || "").replace(/^#/, "").trim();
+    return /^[0-9a-fA-F]{3,8}$/.test(cleaned) ? cleaned : "232F3E";
   }
 
-  const url = `https://img.shields.io/badge/${encodeShieldsText(cleanLabel)}-${cleanHex}?${params.toString()}`;
-  const safeMdLabel = cleanLabel.replace(/[\[\]]/g, "\\$&");
-  const safeAltLabel = cleanLabel.replace(/"/g, "&quot;");
+  function buildShieldsUrl({ label, slug, color, style }) {
+    const safeLabel = encodeURIComponent(String(label || "Badge").trim().replace(/-/g, "--"));
+    const safeColor = sanitizeHex(color);
+    const safeStyle = encodeURIComponent(String(style || "flat").trim());
+    const safeSlug = encodeURIComponent(String(slug || "").trim().toLowerCase());
 
-  return {
-    url,
-    label: cleanLabel,
-    markdown: `![${safeMdLabel}](${url})`,
-    html: `<img src="${url}" alt="${safeAltLabel}" />`
+    const base = `https://img.shields.io/badge/${safeLabel}-${safeColor}`;
+    const params = new URLSearchParams();
+    params.set("style", safeStyle);
+    if (safeSlug) {
+      params.set("logo", safeSlug);
+      params.set("logoColor", "white");
+    }
+    return `${base}?${params.toString()}`;
+  }
+
+  function buildSnippets({ label, slug, color, style }) {
+    const url = buildShieldsUrl({ label, slug, color, style });
+    const altText = String(label || "Badge").replace(/"/g, "&quot;");
+    const html = `<img src="${url}" alt="${altText}" />`;
+    const markdown = `![${String(label || "Badge")}](${url})`;
+    return { url, html, markdown };
+  }
+
+  function createCustomBadgeSvgElement(text, bgColor) {
+    const labelText = String(text || "CUSTOM TOOL").trim() || "CUSTOM TOOL";
+    const fillHex = /^#[0-9a-fA-F]{6}$/.test(String(bgColor || "").trim())
+      ? String(bgColor).trim()
+      : "#1d6fe8";
+
+    const width = Math.max(168, labelText.length * 10 + 48);
+    const height = 42;
+
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("xmlns", SVG_NS);
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.setAttribute("width", String(width));
+    svg.setAttribute("height", String(height));
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", labelText);
+
+    const rect = document.createElementNS(SVG_NS, "rect");
+    rect.setAttribute("x", "0");
+    rect.setAttribute("y", "0");
+    rect.setAttribute("width", String(width));
+    rect.setAttribute("height", String(height));
+    rect.setAttribute("rx", "6");
+    rect.setAttribute("fill", fillHex);
+
+    const mainText = document.createElementNS(SVG_NS, "text");
+    mainText.setAttribute("x", String(Math.round(width / 2)));
+    mainText.setAttribute("y", "24");
+    mainText.setAttribute("text-anchor", "middle");
+    mainText.setAttribute("fill", "#ffffff");
+    mainText.setAttribute("font-family", "system-ui, -apple-system, sans-serif");
+    mainText.setAttribute("font-size", "13");
+    mainText.setAttribute("font-weight", "700");
+    mainText.setAttribute("letter-spacing", "0.6");
+    mainText.textContent = labelText;
+
+    // توقيع Haidar63 الإلزامي المدمج في الزاوية السفلية اليمنى
+    const sigText = document.createElementNS(SVG_NS, "text");
+    sigText.setAttribute("x", String(width - 7));
+    sigText.setAttribute("y", String(height - 5));
+    sigText.setAttribute("text-anchor", "end");
+    sigText.setAttribute("fill", "#ffffff");
+    sigText.setAttribute("fill-opacity", "0.82");
+    sigText.setAttribute("font-family", "system-ui, -apple-system, sans-serif");
+    sigText.setAttribute("font-size", "7.5");
+    sigText.setAttribute("font-weight", "600");
+    sigText.textContent = "Haidar63";
+
+    svg.appendChild(rect);
+    svg.appendChild(mainText);
+    svg.appendChild(sigText);
+
+    return svg;
+  }
+
+  function serializeSvgElement(svgEl) {
+    return new XMLSerializer().serializeToString(svgEl);
+  }
+
+  window.BadgeGenerator = {
+    buildShieldsUrl,
+    buildSnippets,
+    createCustomBadgeSvgElement,
+    serializeSvgElement
   };
-}
-
-function buildCustomSvg({ text, color }) {
-  const safeText = (text || "TOOL").replace(/[<>&"']/g, "");
-  const safeColor = color || "#1f6feb";
-  const width = Math.max(120, safeText.length * 9 + 46);
-  const height = 28;
-  const dirAttr = /[\u0600-\u06FF]/.test(safeText) ? ' direction="rtl"' : "";
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-  <rect width="${width}" height="${height}" rx="4" fill="${safeColor}" />
-  <text x="12" y="17.5" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="10.5" font-weight="bold"${dirAttr}>${safeText}</text>
-  <text x="${width - 6}" y="${height - 4}" fill="rgba(255,255,255,0.65)" font-family="sans-serif" font-size="6.5" font-weight="600" text-anchor="end">Haidar63</text>
-</svg>`;
-}
-
-function triggerFileDownload(filename, content, mimeType) {
-  const blob = new Blob([content], { type: mimeType });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = filename;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-}
+})();
